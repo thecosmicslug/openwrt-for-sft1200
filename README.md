@@ -62,7 +62,11 @@ notes are on Codeberg:
 OpenWrt 25.12 for the SFT1200 (target `siflower/sf19a2890`, device
 `glinet_gl-sft1200`, kernel 6.12.112) with the driver and script fixes needed to
 use it as a travel router with a working 5 GHz repeater: 5 GHz AP + STA on one
-radio, LuCI, travelmate, WireGuard, OpenVPN, tinc. Release config:
+radio, LuCI, travelmate, WireGuard and tinc. The published v8 images above are
+unchanged. A build from the current config additionally includes OpenVPN 2.7
+with DCO, `luci-ssl-openssl` for LuCI HTTPS, and LuCI SQM/CAKE packages.
+It also includes the LuCI OpenVPN app, htop, nano, tcpdump, and
+`openssh-sftp-server`, plus Android USB tethering network drivers. Release config:
 `configs/sft1200-25.12.config`. Since v8, routed IPv4 Wi-Fi flows are offloaded
 by HNAT; measurements are in `README.sft1200.md`.
 

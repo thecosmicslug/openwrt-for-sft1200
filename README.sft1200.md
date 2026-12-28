@@ -157,10 +157,25 @@ branch to see the state the images were built from.
 - Target: siflower / sf19a2890, device glinet_gl-sft1200, kernel 6.12.112
 - Config used for releases: configs/sft1200-25.12.config
 
+    ./scripts/feeds update -a
+    ./scripts/feeds install -a
     cp configs/sft1200-25.12.config .config
     make defconfig
     make -j$(nproc) download
     make -j$(nproc) V=s
+
+The images published for v8 remain unchanged and do not include OpenVPN or
+DCO. This rebuild includes OpenVPN 2.7.10 with the OpenSSL backend,
+`kmod-ovpn-backports` for DCO, and `luci-ssl-openssl` for the LuCI HTTPS
+backend. DCO is used only by compatible profiles and ciphers; OpenVPN may
+fall back to userspace data-channel processing when a profile uses unsupported
+features. The current build configuration also selects `luci-app-sqm`,
+`sqm-scripts`, and `kmod-sched-cake` for CAKE traffic shaping. These packages
+are not in the already-published v8 images; a new image built from this config
+is required because the kernel modules must match its custom kernel. It also
+selects `luci-app-openvpn`, `htop`, `nano`, `tcpdump`, and
+`openssh-sftp-server`, as well as RNDIS and CDC-NCM USB network drivers for
+Android phone tethering.
 
 The host needs **gawk**, not mawk: include/scan.awk uses the gawk-only
 `asort`, and with mawk the build stops at "function asort never defined"
@@ -245,7 +260,7 @@ which produces the images and the provenance files together as an artifact.
   delivered directly to the radio netdev
 - Packet steering keeps eth0 RX on the Wi-Fi CPU and restores masks after a
   wifi reload; stmmac zero-copy RX headroom avoids a second copy in siwifi
-- TUN, WireGuard, OpenVPN, tinc
+- TUN, WireGuard, tinc
 - LuCI web interface (uhttpd + luci-base, bootstrap theme)
 
 ## Measured throughput

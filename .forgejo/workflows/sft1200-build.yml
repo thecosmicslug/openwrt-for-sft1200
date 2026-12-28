@@ -45,6 +45,8 @@ jobs:
 
       - name: Configure
         run: |
+          ./scripts/feeds update -a
+          ./scripts/feeds install -a
           cp configs/sft1200-25.12.config .config
           make defconfig
           # If defconfig rewrote anything, the shipped config is stale: the
