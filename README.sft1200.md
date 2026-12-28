@@ -175,7 +175,8 @@ are not in the already-published v8 images; a new image built from this config
 is required because the kernel modules must match its custom kernel. It also
 selects `luci-app-openvpn`, `htop`, `nano`, `tcpdump`, and
 `openssh-sftp-server`, as well as RNDIS and CDC-NCM USB network drivers for
-Android phone tethering.
+Android phone tethering. USB storage support includes the mass-storage/UASP
+drivers, ext4 and VFAT filesystem modules, and filesystem check/format tools.
 
 The host needs **gawk**, not mawk: include/scan.awk uses the gawk-only
 `asort`, and with mawk the build stops at "function asort never defined"

@@ -34,7 +34,10 @@ jobs:
                      luci-proto-wireguard luci-ssl-openssl luci-app-sqm sqm-scripts \
                      kmod-sched-cake luci-app-openvpn htop nano tcpdump \
                      openssh-sftp-server kmod-usb-net-rndis \
-                     kmod-usb-net-cdc-ncm ; do
+                     kmod-usb-net-cdc-ncm kmod-usb-storage \
+                     kmod-usb-storage-uas kmod-fs-ext4 kmod-fs-vfat \
+                     kmod-nls-cp437 kmod-nls-iso8859-1 kmod-nls-utf8 \
+                     dosfstools e2fsprogs ; do
             if grep -qx "CONFIG_PACKAGE_$pkg=y" "$c" ; then
               echo "ok   $pkg"
             else
