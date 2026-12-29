@@ -35,6 +35,7 @@ jobs:
                      kmod-sched-cake luci-app-openvpn htop nano tcpdump \
                      openssh-sftp-server kmod-usb-net-rndis \
                      kmod-usb-net-cdc-ncm kmod-usb-storage \
+                     kmod-gpio-button-hotplug \
                      kmod-usb-storage-uas kmod-fs-ext4 kmod-fs-vfat \
                      kmod-nls-cp437 kmod-nls-iso8859-1 kmod-nls-utf8 \
                      dosfstools e2fsprogs ca-certificates iperf3 \
@@ -111,6 +112,15 @@ jobs:
           check target/linux/siflower/sf19a2890/base-files/etc/uci-defaults/98_gl-sft1200-flow-offload \
             'flow_offloading_hw=1' \
             'firewall hardware (HNAT) offloading is on by default'
+          check target/linux/siflower/sf19a2890/base-files/etc/rc.button/BTN_0 \
+            'config_foreach set_2g_ap_state wifi-iface' \
+            'side switch applies to wireless interfaces'
+          if [ -x target/linux/siflower/sf19a2890/base-files/etc/rc.button/BTN_0 ] ; then
+            echo "ok   side-switch handler is executable"
+          else
+            echo "FAIL side-switch handler is missing or not executable"
+            fail=1
+          fi
           check target/linux/siflower/files-6.12/drivers/net/ethernet/stmicro/stmmac/dwmac-sf19a2890-hnat.c \
             'hnat_wifi_ingress' \
             'HNAT offloads routed Wi-Fi flows via the Wi-Fi ingress hook'

@@ -246,6 +246,8 @@ which produces the images and the provenance files together as an artifact.
 
 - Switch (mxl-gsw1xx, GSW150 variant detection), LAN1/LAN2/WAN, 1 Gbps
 - 2.4 GHz AP, 5 GHz AP
+- The side mode switch enables/disables 2.4 GHz AP interfaces only; it leaves
+  the 5 GHz STA uplink and other client interfaces enabled.
 - 5 GHz repeater: STA uplink + AP on the same radio, both at 80 MHz (default)
 - WPA3 (SAE) uplinks: the external auth request is zeroed and the AKM byte
   order is fixed, so the SAE commit reaches the AP instead of a random address

@@ -1,0 +1,32 @@
+#!/bin/sh
+
+. /lib/functions.sh
+
+case "$ACTION" in
+	pressed) state=1 ;;
+	released) state=0 ;;
+	*) exit 0 ;;
+esac
+
+reload_device=
+
+set_2g_ap_state() {
+	local section="$1" device mode
+
+	config_get device "$section" device
+	config_get mode "$section" mode
+
+	[ "$mode" = "ap" ] || return 0
+	[ "$(uci -q get "wireless.$device.band")" = "2g" ] || return 0
+
+	uci set "wireless.$section.disabled=$state" || return 1
+	reload_device="$device"
+}
+
+config_load wireless
+config_foreach set_2g_ap_state wifi-iface
+
+if [ -n "$reload_device" ]; then
+	uci commit wireless || exit 1
+	wifi reconf "$reload_device"
+fi
