@@ -178,6 +178,7 @@ selects `luci-app-openvpn`, `htop`, `nano`, `tcpdump`, and
 Android phone tethering. USB storage support includes the mass-storage/UASP
 drivers, ext4 and VFAT filesystem modules, and filesystem check/format tools.
 The image also includes `wget-ssl`, `ca-certificates`, `iperf3`, and `rtl-sdr`.
+It includes the `libstdcpp6` C++ runtime library as well.
 
 The host needs **gawk**, not mawk: include/scan.awk uses the gawk-only
 `asort`, and with mawk the build stops at "function asort never defined"

@@ -68,7 +68,8 @@ with DCO, `luci-ssl-openssl` for LuCI HTTPS, and LuCI SQM/CAKE packages.
 It also includes the LuCI OpenVPN app, htop, nano, tcpdump, and
 `openssh-sftp-server`, Android USB tethering network drivers, and USB thumb
 drive support for ext4 and FAT32. It also includes `wget-ssl`,
-`ca-certificates`, `iperf3`, and `rtl-sdr`. Release config:
+`ca-certificates`, `iperf3`, `rtl-sdr`, and the `libstdcpp6` C++ runtime.
+Release config:
 `configs/sft1200-25.12.config`. Since v8, routed IPv4 Wi-Fi flows are offloaded
 by HNAT; measurements are in `README.sft1200.md`.
 
