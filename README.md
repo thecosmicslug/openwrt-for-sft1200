@@ -67,8 +67,9 @@ unchanged. A build from the current config additionally includes OpenVPN 2.7
 with DCO, `luci-ssl-openssl` for LuCI HTTPS, and LuCI SQM/CAKE packages.
 It also includes the LuCI OpenVPN app, htop, nano, tcpdump, and
 `openssh-sftp-server`, Android USB tethering network drivers, and USB thumb
-drive support for ext4 and FAT32. It also includes `wget-ssl`,
-`ca-certificates`, `iperf3`, `rtl-sdr`, and the `libstdcpp6` C++ runtime.
+drive support for ext4 and FAT32. It also includes `ca-certificates`,
+`iperf3`, `rtl-sdr`, and the `libstdcpp6` C++ runtime. APK uses the included
+`uclient-fetch` for HTTPS package downloads.
 Release config:
 `configs/sft1200-25.12.config`. Since v8, routed IPv4 Wi-Fi flows are offloaded
 by HNAT; measurements are in `README.sft1200.md`.
