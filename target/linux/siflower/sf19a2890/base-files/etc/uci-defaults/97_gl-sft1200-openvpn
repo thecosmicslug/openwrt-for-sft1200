@@ -1,0 +1,35 @@
+#!/bin/sh
+#
+# GL-SFT1200 OpenVPN client network and firewall defaults.
+#
+# Create the unmanaged netifd interface for OpenVPN's tun0 device and allow
+# LAN clients to use the VPN. Existing user-defined VPN settings are kept.
+
+if ! uci -q get network.vpn >/dev/null; then
+	uci set network.vpn=interface || exit 1
+	uci set network.vpn.proto=none || exit 1
+	uci set network.vpn.device=tun0 || exit 1
+	uci commit network || exit 1
+fi
+
+vpn_zone="$(uci -q show firewall |
+	sed -n "s/^firewall\.\([^.=]*\)\.name='vpn'$/\1/p" |
+	head -n 1)"
+
+if [ -z "$vpn_zone" ]; then
+	vpn_zone="$(uci add firewall zone)" || exit 1
+	uci set "firewall.$vpn_zone.name=vpn" || exit 1
+	uci add_list "firewall.$vpn_zone.network=vpn" || exit 1
+	uci set "firewall.$vpn_zone.input=REJECT" || exit 1
+	uci set "firewall.$vpn_zone.output=ACCEPT" || exit 1
+	uci set "firewall.$vpn_zone.forward=REJECT" || exit 1
+	uci set "firewall.$vpn_zone.masq=1" || exit 1
+	uci set "firewall.$vpn_zone.mtu_fix=1" || exit 1
+
+	lan_to_vpn="$(uci add firewall forwarding)" || exit 1
+	uci set "firewall.$lan_to_vpn.src=lan" || exit 1
+	uci set "firewall.$lan_to_vpn.dest=vpn" || exit 1
+	uci commit firewall || exit 1
+fi
+
+exit 0

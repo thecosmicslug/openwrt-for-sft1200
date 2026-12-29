@@ -112,6 +112,15 @@ jobs:
           check target/linux/siflower/sf19a2890/base-files/etc/uci-defaults/98_gl-sft1200-flow-offload \
             'flow_offloading_hw=1' \
             'firewall hardware (HNAT) offloading is on by default'
+          check target/linux/siflower/sf19a2890/base-files/etc/uci-defaults/97_gl-sft1200-openvpn \
+            'uci set network.vpn.device=tun0' \
+            'OpenVPN gets a persistent netifd interface for tun0'
+          check target/linux/siflower/sf19a2890/base-files/etc/uci-defaults/97_gl-sft1200-openvpn \
+            'firewall.$vpn_zone.masq=1' \
+            'OpenVPN firewall zone masquerades VPN traffic'
+          check target/linux/siflower/sf19a2890/base-files/etc/uci-defaults/97_gl-sft1200-openvpn \
+            'firewall.$lan_to_vpn.dest=vpn' \
+            'LAN is forwarded to the VPN zone'
           check target/linux/siflower/sf19a2890/base-files/etc/rc.button/BTN_0 \
             'config_foreach set_2g_ap_state wifi-iface' \
             'side switch applies to wireless interfaces'

@@ -248,6 +248,11 @@ which produces the images and the provenance files together as an artifact.
 - 2.4 GHz AP, 5 GHz AP
 - The side mode switch enables/disables 2.4 GHz AP interfaces only; it leaves
   the 5 GHz STA uplink and other client interfaces enabled.
+- First-boot defaults add an unmanaged `vpn` interface for OpenVPN's `tun0`
+  and a masquerading firewall zone with LAN-to-VPN forwarding. Existing VPN
+  interface/zone settings are left unchanged; this does not add a VPN kill
+  switch, so the existing LAN-to-WAN path remains available if the tunnel is
+  down.
 - 5 GHz repeater: STA uplink + AP on the same radio, both at 80 MHz (default)
 - WPA3 (SAE) uplinks: the external auth request is zeroed and the AKM byte
   order is fixed, so the SAE commit reaches the AP instead of a random address
