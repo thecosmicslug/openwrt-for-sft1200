@@ -245,14 +245,18 @@ which produces the images and the provenance files together as an artifact.
 ## What works
 
 - Switch (mxl-gsw1xx, GSW150 variant detection), LAN1/LAN2/WAN, 1 Gbps
-- 2.4 GHz AP, 5 GHz AP
+- 2.4 GHz setup AP (`GL-CHOPS`, WPA2-PSK password `goodlife`); no default
+  5 GHz AP is broadcast, leaving that radio available for a Wi-Fi WAN uplink.
+  The password is a public default and should be changed if the AP will be
+  used beyond initial setup.
 - The side mode switch enables/disables 2.4 GHz AP interfaces only; it leaves
   the 5 GHz STA uplink and other client interfaces enabled.
-- First-boot defaults add an unmanaged `vpn` interface for OpenVPN's `tun0`
-  and a masquerading firewall zone with LAN-to-VPN forwarding. Existing VPN
-  interface/zone settings are left unchanged; this does not add a VPN kill
-  switch, so the existing LAN-to-WAN path remains available if the tunnel is
-  down.
+- First-boot defaults use the lowercase `vpn` name for the unmanaged OpenVPN
+  `tun0` interface and its masquerading firewall zone with LAN-to-VPN
+  forwarding. Before a config-preserving sysupgrade, rename or remove any
+  existing uppercase `VPN` interface/zone so it does not conflict. This does
+  not add a VPN kill switch, so the existing LAN-to-WAN path remains available
+  if the tunnel is down.
 - 5 GHz repeater: STA uplink + AP on the same radio, both at 80 MHz (default)
 - WPA3 (SAE) uplinks: the external auth request is zeroed and the AKM byte
   order is fixed, so the SAE commit reaches the AP instead of a random address
@@ -439,6 +443,8 @@ both bands is Wi-Fi airtime and retries (`mpdu tx retry` +31k-54k per 20 s on
 
 - sysupgrade.tar  - from a running OpenWrt (LuCI -> Flash Firmware)
 - factory.img     - U-Boot recovery only
+- Fresh OpenWrt installs use `192.168.8.1` for LAN; GL.iNet U-Boot recovery
+  remains at `192.168.1.1`.
 
 NEVER flash mtd0-mtd3 (spl / u-boot / u-boot-env / factory).
 factory holds the WiFi calibration and MAC addresses. Back it up first:

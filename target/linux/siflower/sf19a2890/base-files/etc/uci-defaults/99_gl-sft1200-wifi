@@ -43,12 +43,19 @@ glinet,gl-sft1200)
 		[ "$(uci -q get "wireless.default_$radio.encryption")" = "none" ] || continue
 
 		uci set "wireless.$radio.disabled=0"
-		uci set "wireless.default_$radio.disabled=0"
 
 		if [ "$(uci -q get "wireless.$radio.band")" = "2g" ]; then
+			uci set "wireless.default_$radio.ssid=GL-CHOPS"
+			uci set "wireless.default_$radio.encryption=psk2"
+			uci set "wireless.default_$radio.key=goodlife"
+			uci set "wireless.default_$radio.disabled=0"
 			uci set "wireless.$radio.htmode=HT40"
 			uci set "wireless.$radio.noscan=1"
 		else
+			# Keep the radio available for a WAN station uplink, but do
+			# not advertise the generated default AP.
+			uci set "wireless.default_$radio.disabled=1"
+
 			# 5 GHz must stay on a fixed non-DFS channel: with
 			# channel=auto the ACS picked 104/116 and the AP never
 			# came up. 36 is the bottom of the VHT80 block this

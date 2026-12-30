@@ -106,6 +106,21 @@ jobs:
           check target/linux/siflower/sf19a2890/base-files/etc/uci-defaults/99_gl-sft1200-wifi \
             'has_custom_iface "$radio" && continue' \
             'first-boot script leaves a configured radio alone after sysupgrade'
+          check target/linux/siflower/sf19a2890/base-files/etc/uci-defaults/99_gl-sft1200-wifi \
+            'wireless.default_$radio.ssid=GL-CHOPS' \
+            '2.4 GHz setup AP uses the requested SSID'
+          check target/linux/siflower/sf19a2890/base-files/etc/uci-defaults/99_gl-sft1200-wifi \
+            'wireless.default_$radio.encryption=psk2' \
+            '2.4 GHz setup AP uses WPA2-PSK'
+          check target/linux/siflower/sf19a2890/base-files/etc/uci-defaults/99_gl-sft1200-wifi \
+            'wireless.default_$radio.key=goodlife' \
+            '2.4 GHz setup AP uses the requested default key'
+          check target/linux/siflower/sf19a2890/base-files/etc/uci-defaults/99_gl-sft1200-wifi \
+            'wireless.default_$radio.disabled=1' \
+            '5 GHz default AP is disabled while its radio remains enabled'
+          check target/linux/siflower/sf19a2890/base-files/etc/board.d/02_network \
+            'ipaddr "192.168.8.1"' \
+            'fresh SFT1200 LAN config uses 192.168.8.1'
           check target/linux/siflower/sf19a2890/base-files/etc/uci-defaults/98_gl-sft1200-flow-offload \
             "uci set \"\$defs.flow_offloading=1\"" \
             'firewall flow offloading is on by default'
