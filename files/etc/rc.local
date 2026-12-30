@@ -1,0 +1,31 @@
+# 1. Sync active state with the physical slide switch (gpio-513, ACTIVE LOW)
+if grep -q "gpio-513.*in  lo" /sys/kernel/debug/gpio 2>/dev/null; then
+    ACTION="pressed" /etc/rc.button/BTN_0
+    SWITCH_POS="OFF (pressed)"
+else
+    ACTION="released" /etc/rc.button/BTN_0
+    SWITCH_POS="ON (released)"
+fi
+
+# 2. Sync LED status strictly with lan->wan forwarding state
+echo none > /sys/class/leds/white:status/trigger
+echo 0 > /sys/class/leds/white:status/brightness
+
+if [ "$(uci -q get firewall.@forwarding[0].enabled)" = "0" ]; then
+    echo none > /sys/class/leds/blue:status/trigger
+    echo 192 > /sys/class/leds/blue:status/brightness
+    LOCK_STATE="LOCKED (solid blue)"
+else
+    echo timer > /sys/class/leds/blue:status/trigger
+    echo 500 > /sys/class/leds/blue:status/delay_on
+    echo 500 > /sys/class/leds/blue:status/delay_off
+    LOCK_STATE="OPEN (flashing blue)"
+fi
+
+# 3. Log complete starting values to syslog
+MODE=$(cat /etc/switch_mode 2>/dev/null || echo "wifi")
+WAN_FWD=$(uci -q get firewall.@forwarding[0].enabled)
+WIFI_DIS=$(uci -q get wireless.default_radio0.disabled)
+logger -t switch-mode "BOOT summary: mode=$MODE | switch=$SWITCH_POS | lan->wan enabled=$WAN_FWD ($LOCK_STATE) | 2g_wifi disabled=$WIFI_DIS"
+
+exit 0

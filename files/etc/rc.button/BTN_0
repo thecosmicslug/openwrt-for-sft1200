@@ -1,0 +1,56 @@
+#!/bin/sh
+
+. /lib/functions.sh
+
+case "$ACTION" in
+    pressed) state=1 ;;
+    released) state=0 ;;
+    *) exit 0 ;;
+esac
+
+MODE=$(cat /etc/switch_mode 2>/dev/null || echo "wifi")
+
+if [ "$MODE" = "wifi" ]; then
+    reload_device=
+
+    set_2g_ap_state() {
+        local section="$1" device mode
+
+        config_get device "$section" device
+        config_get mode "$section" mode
+
+        [ "$mode" = "ap" ] || return 0
+        [ "$(uci -q get "wireless.$device.band")" = "2g" ] || return 0
+
+        uci set "wireless.$section.disabled=$state" || return 1
+        reload_device="$device"
+    }
+
+    config_load wireless
+    config_foreach set_2g_ap_state wifi-iface
+
+    if [ -n "$reload_device" ]; then
+        uci commit wireless || exit 1
+        wifi reconf "$reload_device"
+    fi
+else
+    # state=0 ("ON" position / released) -> block lan->wan (solid Blue)
+    # state=1 ("OFF" position / pressed) -> allow lan->wan (flashing Blue)
+    echo none > /sys/class/leds/white:status/trigger
+    echo 0 > /sys/class/leds/white:status/brightness
+
+    if [ "$state" -eq 0 ]; then
+        uci set firewall.@forwarding[0].enabled='0'
+        echo none > /sys/class/leds/blue:status/trigger
+        echo 192 > /sys/class/leds/blue:status/brightness
+        logger -t switch-mode "VPN-Only Lock: ON (lan->wan blocked | LED solid)"
+    else
+        uci set firewall.@forwarding[0].enabled='1'
+        echo timer > /sys/class/leds/blue:status/trigger
+        echo 500 > /sys/class/leds/blue:status/delay_on
+        echo 500 > /sys/class/leds/blue:status/delay_off
+        logger -t switch-mode "VPN-Only Lock: OFF (lan->wan allowed | LED flashing)"
+    fi
+    uci commit firewall || exit 1
+    /etc/init.d/firewall reload
+fi

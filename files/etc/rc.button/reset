@@ -1,0 +1,79 @@
+#!/bin/sh
+
+. /lib/functions.sh
+
+OVERLAY="$( grep ' /overlay ' /proc/mounts )"
+
+show_firewall_led() {
+echo none > /sys/class/leds/white:status/trigger
+echo 0 > /sys/class/leds/white:status/brightness
+
+if [ "$(uci -q get firewall.@forwarding[0].enabled)" = "0" ]; then
+# Forced through VPN: solid Blue LED
+echo none > /sys/class/leds/blue:status/trigger
+echo 192 > /sys/class/leds/blue:status/brightness
+else
+# WAN forwarding allowed: flashing Blue LED alert
+echo timer > /sys/class/leds/blue:status/trigger
+echo 500 > /sys/class/leds/blue:status/delay_on
+echo 500 > /sys/class/leds/blue:status/delay_off
+fi
+}
+
+confirm_mode_and_restore() {
+local new_mode="$1"
+(
+if [ "$new_mode" = "wifi" ]; then
+# 2-second solid White confirmation for Wi-Fi AP mode
+echo none > /sys/class/leds/blue:status/trigger
+echo 0 > /sys/class/leds/blue:status/brightness
+echo none > /sys/class/leds/white:status/trigger
+echo 192 > /sys/class/leds/white:status/brightness
+sleep 2
+else
+# 2-second rapid White/Blue pulse confirmation for VPN-Only mode
+echo none > /sys/class/leds/white:status/trigger
+echo 0 > /sys/class/leds/white:status/brightness
+echo timer > /sys/class/leds/blue:status/trigger
+echo 120 > /sys/class/leds/blue:status/delay_on
+echo 120 > /sys/class/leds/blue:status/delay_off
+sleep 2
+fi
+show_firewall_led
+) &
+}
+
+case "$ACTION" in
+pressed)
+[ -z "$OVERLAY" ] && return 0
+return 5
+;;
+timeout)
+. /etc/diag.sh
+set_state failsafe
+;;
+released)
+if [ "$SEEN" -lt 5 ]
+then
+MODE_FILE="/etc/switch_mode"
+CURRENT=$(cat "$MODE_FILE" 2>/dev/null || echo "wifi")
+WAN_FWD=$(uci -q get firewall.@forwarding[0].enabled)
+if [ "$CURRENT" = "wifi" ]; then
+echo "vpn" > "$MODE_FILE"
+logger -t switch-mode "RESET button (${SEEN}s): switched mode WIFI-AP -> VPN-ONLY (lan->wan enabled=$WAN_FWD)"
+confirm_mode_and_restore "vpn"
+else
+echo "wifi" > "$MODE_FILE"
+logger -t switch-mode "RESET button (${SEEN}s): switched mode VPN-ONLY -> WIFI-AP (lan->wan enabled=$WAN_FWD)"
+confirm_mode_and_restore "wifi"
+fi
+elif [ "$SEEN" -ge 5 -a -n "$OVERLAY" ]
+then
+logger -t switch-mode "RESET button (${SEEN}s): triggering FACTORY RESET"
+echo "FACTORY RESET" > /dev/console
+factoryreset -y && reboot &
+fi
+;;
+esac
+
+return 0
