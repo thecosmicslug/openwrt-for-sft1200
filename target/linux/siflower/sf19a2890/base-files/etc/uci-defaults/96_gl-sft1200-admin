@@ -1,0 +1,36 @@
+#!/bin/sh
+#
+# GL-SFT1200 LuCI and SSH defaults. The marker keeps later sysupgrades from
+# resetting settings a user changes after the first application.
+
+system_section='system.@system[0]'
+[ "$(uci -q get "$system_section.sft1200_admin_defaults")" = 1 ] && exit 0
+
+hostname="$(uci -q get "$system_section.hostname")"
+case "$hostname" in
+	''|OpenWrt)
+		uci set "$system_section.hostname=GL-CHOPS" || exit 1
+		;;
+esac
+
+if [ -z "$(uci -q get "$system_section.description")" ]; then
+	uci set "$system_section.description=SFT1200 Travel Router" || exit 1
+fi
+
+if [ -z "$(uci -q get "$system_section.notes")" ]; then
+	uci set "$system_section.notes=Running OpenWRT 25.12 with OpenVPN 2.7 + DCO" || exit 1
+fi
+
+if [ -z "$(uci -q get dropbear.main.DirectInterface)" ] &&
+	[ -z "$(uci -q get dropbear.main.Interface)" ]; then
+	uci set dropbear.main.DirectInterface=lan || exit 1
+	uci commit dropbear || exit 1
+fi
+
+uci set uhttpd.main.redirect_https=1 || exit 1
+uci commit uhttpd || exit 1
+
+uci set "$system_section.sft1200_admin_defaults=1" || exit 1
+uci commit system || exit 1
+
+exit 0

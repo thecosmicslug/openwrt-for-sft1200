@@ -118,6 +118,21 @@ jobs:
           check target/linux/siflower/sf19a2890/base-files/etc/uci-defaults/99_gl-sft1200-wifi \
             'wireless.default_$radio.disabled=1' \
             '5 GHz default AP is disabled while its radio remains enabled'
+          check target/linux/siflower/sf19a2890/base-files/etc/uci-defaults/96_gl-sft1200-admin \
+            'hostname=GL-CHOPS' \
+            'default hostname is GL-CHOPS'
+          check target/linux/siflower/sf19a2890/base-files/etc/uci-defaults/96_gl-sft1200-admin \
+            'description=SFT1200 Travel Router' \
+            'default system description is set'
+          check target/linux/siflower/sf19a2890/base-files/etc/uci-defaults/96_gl-sft1200-admin \
+            'notes=Running OpenWRT 25.12 with OpenVPN 2.7 + DCO' \
+            'default system notes are set'
+          check target/linux/siflower/sf19a2890/base-files/etc/uci-defaults/96_gl-sft1200-admin \
+            'DirectInterface=lan' \
+            'Dropbear binds to the LAN interface'
+          check target/linux/siflower/sf19a2890/base-files/etc/uci-defaults/96_gl-sft1200-admin \
+            'uhttpd.main.redirect_https=1' \
+            'HTTP is redirected to HTTPS by default'
           check target/linux/siflower/sf19a2890/base-files/etc/board.d/02_network \
             'ipaddr "192.168.8.1"' \
             'fresh SFT1200 LAN config uses 192.168.8.1'

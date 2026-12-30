@@ -249,6 +249,10 @@ which produces the images and the provenance files together as an artifact.
   5 GHz AP is broadcast, leaving that radio available for a Wi-Fi WAN uplink.
   The password is a public default and should be changed if the AP will be
   used beyond initial setup.
+- Fresh installs use hostname `GL-CHOPS`, description `SFT1200 Travel Router`,
+  and notes `Running OpenWRT 25.12 with OpenVPN 2.7 + DCO`. SSH listens only
+  on LAN, and HTTP is redirected to HTTPS. These defaults are applied once;
+  later user changes are retained across sysupgrades.
 - The side mode switch enables/disables 2.4 GHz AP interfaces only; it leaves
   the 5 GHz STA uplink and other client interfaces enabled.
 - First-boot defaults use the lowercase `vpn` name for the unmanaged OpenVPN
