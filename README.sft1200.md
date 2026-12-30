@@ -397,16 +397,6 @@ both bands is Wi-Fi airtime and retries (`mpdu tx retry` +31k-54k per 20 s on
   DFS channel (104/116), the AP never came up. Channels 36-48 and 149-165 are
   non-DFS; the image defaults to 36, the bottom of the VHT80 block that was
   tested. Not yet verified whether every non-DFS channel behaves the same.
-- travelmate works on both bands. Before enabling it, remove the STA vif and the
-  wwan interface that ship in this build:
-
-      uci delete wireless.wifinet4      # or wifinet3 on radio0
-      uci delete network.wwan
-      uci commit
-
-  travelmate then creates its own trm_uplink/trm_wwan. If the pre-configured
-  STA is left in place, netifd and travelmate fight over the same radio and the
-  link keeps being torn down.
 - A WPA3 client on the 5 GHz AP does not connect (upstream V5 known issue):
   the 5 GHz firmware drops the AP's SAE reply while the 2.4 GHz firmware
   passes it on. WPA2 clients on 5 GHz are fine. This affects the AP side, not

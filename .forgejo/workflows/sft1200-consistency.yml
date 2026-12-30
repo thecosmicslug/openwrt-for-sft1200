@@ -30,7 +30,7 @@ jobs:
         run: |
           c=configs/sft1200-25.12.config
           fail=0
-          for pkg in luci-app-travelmate luci-app-firewall luci-app-package-manager \
+          for pkg in luci-app-firewall luci-app-package-manager \
                      luci-proto-wireguard luci-ssl-openssl luci-app-sqm sqm-scripts \
                      kmod-sched-cake luci-app-openvpn htop nano tcpdump \
                      openssh-sftp-server kmod-usb-net-rndis \
@@ -47,7 +47,7 @@ jobs:
               fail=1
             fi
           done
-          for pkg in kmod-wireguard wireguard-tools travelmate \
+          for pkg in kmod-wireguard wireguard-tools \
                      kmod-ovpn-backports openvpn-openssl ; do
             if grep -qx "CONFIG_PACKAGE_$pkg=y" "$c" ; then
               echo "ok   $pkg"
@@ -62,6 +62,14 @@ jobs:
             echo "FAIL OpenVPN DCO not enabled in $c"
             fail=1
           fi
+          for pkg in luci-app-travelmate travelmate ; do
+            if grep -qx "CONFIG_PACKAGE_$pkg=y" "$c" ; then
+              echo "FAIL $pkg should not be enabled in $c"
+              fail=1
+            else
+              echo "ok   $pkg is not enabled"
+            fi
+          done
           if grep -qx 'CONFIG_KERNEL_CC_OPTIMIZE_FOR_PERFORMANCE=y' "$c" ; then
             echo "ok   kernel built with -O2 in $c"
           else
