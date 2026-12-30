@@ -133,6 +133,21 @@ jobs:
           check target/linux/siflower/sf19a2890/base-files/etc/uci-defaults/96_gl-sft1200-admin \
             'uhttpd.main.redirect_https=1' \
             'HTTP is redirected to HTTPS by default'
+          check target/linux/siflower/sf19a2890/base-files/etc/uci-defaults/96_gl-sft1200-admin \
+            'network.lan.description=' \
+            'LAN interface description is configured'
+          check target/linux/siflower/sf19a2890/base-files/etc/uci-defaults/96_gl-sft1200-admin \
+            'network.wan.description=' \
+            'WAN interface description is configured'
+          check target/linux/siflower/sf19a2890/base-files/etc/uci-defaults/96_gl-sft1200-admin \
+            'network.wan6.description=' \
+            'WAN6 interface description is configured'
+          check target/linux/siflower/sf19a2890/base-files/etc/uci-defaults/96_gl-sft1200-admin \
+            'network.lan.ipv6=0' \
+            'IPv6 is disabled on LAN'
+          check target/linux/siflower/sf19a2890/base-files/etc/uci-defaults/96_gl-sft1200-admin \
+            'dhcp.lan.ra=disabled' \
+            'LAN router advertisements are disabled'
           check target/linux/siflower/sf19a2890/base-files/etc/board.d/02_network \
             'ipaddr "192.168.8.1"' \
             'fresh SFT1200 LAN config uses 192.168.8.1'
@@ -145,6 +160,9 @@ jobs:
           check target/linux/siflower/sf19a2890/base-files/etc/uci-defaults/97_gl-sft1200-openvpn \
             'uci set network.vpn.device=tun0' \
             'OpenVPN gets a persistent netifd interface for tun0'
+          check target/linux/siflower/sf19a2890/base-files/etc/uci-defaults/97_gl-sft1200-openvpn \
+            "network.vpn.description='VPN Tunnel'" \
+            'VPN interface description is configured'
           check target/linux/siflower/sf19a2890/base-files/etc/uci-defaults/97_gl-sft1200-openvpn \
             'firewall.$vpn_zone.masq=1' \
             'OpenVPN firewall zone masquerades VPN traffic'

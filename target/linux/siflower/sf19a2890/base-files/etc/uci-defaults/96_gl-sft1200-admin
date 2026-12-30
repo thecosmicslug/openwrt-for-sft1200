@@ -4,33 +4,62 @@
 # resetting settings a user changes after the first application.
 
 system_section='system.@system[0]'
-[ "$(uci -q get "$system_section.sft1200_admin_defaults")" = 1 ] && exit 0
-
-hostname="$(uci -q get "$system_section.hostname")"
-case "$hostname" in
-	''|OpenWrt)
-		uci set "$system_section.hostname=GL-CHOPS" || exit 1
+defaults_version="$(uci -q get "$system_section.sft1200_admin_defaults")"
+case "$defaults_version" in
+	3) exit 0 ;;
+	1|2) ;;
+	*)
+		defaults_version=0
 		;;
 esac
 
-if [ -z "$(uci -q get "$system_section.description")" ]; then
-	uci set "$system_section.description=SFT1200 Travel Router" || exit 1
+if [ "$defaults_version" = 0 ]; then
+	hostname="$(uci -q get "$system_section.hostname")"
+	case "$hostname" in
+		''|OpenWrt)
+			uci set "$system_section.hostname=GL-CHOPS" || exit 1
+			;;
+	esac
+
+	if [ -z "$(uci -q get "$system_section.description")" ]; then
+		uci set "$system_section.description=SFT1200 Travel Router" || exit 1
+	fi
+
+	if [ -z "$(uci -q get "$system_section.notes")" ]; then
+		uci set "$system_section.notes=Running OpenWRT 25.12 with OpenVPN 2.7 + DCO" || exit 1
+	fi
+
+	if [ -z "$(uci -q get dropbear.main.DirectInterface)" ] &&
+		[ -z "$(uci -q get dropbear.main.Interface)" ]; then
+		uci set dropbear.main.DirectInterface=lan || exit 1
+		uci commit dropbear || exit 1
+	fi
+
+	uci set uhttpd.main.redirect_https=1 || exit 1
+	uci commit uhttpd || exit 1
 fi
 
-if [ -z "$(uci -q get "$system_section.notes")" ]; then
-	uci set "$system_section.notes=Running OpenWRT 25.12 with OpenVPN 2.7 + DCO" || exit 1
+if [ "$defaults_version" != 2 ]; then
+	uci set network.lan.description='LAN Ports' || exit 1
+	uci set network.lan.ipv6=0 || exit 1
+	uci set network.lan.delegate=0 || exit 1
+	for option in ip6assign ip6class ip6hint ip6ifaceid ip6addr ip6gw ip6prefix; do
+		if [ -n "$(uci -q get "network.lan.$option")" ]; then
+			uci -q delete "network.lan.$option" || exit 1
+		fi
+	done
+
+	uci set dhcp.lan.dhcpv6=disabled || exit 1
+	uci set dhcp.lan.ra=disabled || exit 1
+	uci set dhcp.lan.ndp=disabled || exit 1
+	uci commit dhcp || exit 1
 fi
 
-if [ -z "$(uci -q get dropbear.main.DirectInterface)" ] &&
-	[ -z "$(uci -q get dropbear.main.Interface)" ]; then
-	uci set dropbear.main.DirectInterface=lan || exit 1
-	uci commit dropbear || exit 1
-fi
+uci set network.wan.description='WAN Port' || exit 1
+uci set network.wan6.description='WAN Port' || exit 1
+uci commit network || exit 1
 
-uci set uhttpd.main.redirect_https=1 || exit 1
-uci commit uhttpd || exit 1
-
-uci set "$system_section.sft1200_admin_defaults=1" || exit 1
+uci set "$system_section.sft1200_admin_defaults=3" || exit 1
 uci commit system || exit 1
 
 exit 0

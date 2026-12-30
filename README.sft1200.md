@@ -251,8 +251,10 @@ which produces the images and the provenance files together as an artifact.
   used beyond initial setup.
 - Fresh installs use hostname `GL-CHOPS`, description `SFT1200 Travel Router`,
   and notes `Running OpenWRT 25.12 with OpenVPN 2.7 + DCO`. SSH listens only
-  on LAN, and HTTP is redirected to HTTPS. These defaults are applied once;
-  later user changes are retained across sysupgrades.
+  on LAN, HTTP is redirected to HTTPS, and the LAN interface is labeled
+  `LAN Ports` with IPv6 disabled. The WAN and WAN6 interfaces are labeled
+  `WAN Port`, and the VPN interface is labeled `VPN Tunnel`. These defaults
+  are applied once; later user changes are retained across sysupgrades.
 - The side mode switch enables/disables 2.4 GHz AP interfaces only; it leaves
   the 5 GHz STA uplink and other client interfaces enabled.
 - First-boot defaults use the lowercase `vpn` name for the unmanaged OpenVPN

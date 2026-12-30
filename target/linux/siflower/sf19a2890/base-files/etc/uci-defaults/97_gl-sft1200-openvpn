@@ -15,6 +15,11 @@ elif [ "$(uci -q get network.vpn.device)" != tun0 ] &&
 	exit 1
 fi
 
+if [ -z "$(uci -q get network.vpn.description)" ]; then
+	uci set network.vpn.description='VPN Tunnel' || exit 1
+	uci commit network || exit 1
+fi
+
 vpn_zone=
 find_vpn_zone() {
 	local section="$1" name
